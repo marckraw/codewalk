@@ -10,6 +10,7 @@ import {
 } from '@/entities/database'
 import { parseGitHubPullRequestUrl } from '@/entities/github'
 import { reconcileCodeReviewGuideGenerationForSnapshot } from '@/features/code-review-guide-generation'
+import { CodewalkAccessDenied } from '@/features/auth'
 import { ReviewSnapshotPageShell } from '../page-shell'
 
 type ReviewSnapshotSearchParams = Record<
@@ -75,6 +76,19 @@ export default async function ReviewSnapshotPage({
             title="Protected review"
           />
         </Panel>
+      </ReviewSnapshotPageShell>
+    )
+  }
+
+  if (user.status === 'unauthorized') {
+    return (
+      <ReviewSnapshotPageShell>
+        <div className="px-4 py-4 sm:px-6">
+          <CodewalkAccessDenied
+            message={user.message}
+            title="Protected review"
+          />
+        </div>
       </ReviewSnapshotPageShell>
     )
   }

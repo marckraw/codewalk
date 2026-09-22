@@ -13,6 +13,8 @@ vi.mock('@/features/review-thread-outdated', () => ({
 
 vi.mock('@/entities/auth-server', () => ({
   getCurrentCodewalkUser: vi.fn(),
+  isCurrentCodewalkUserAuthenticated: (user: { status: string }) =>
+    user.status === 'authenticated',
 }))
 
 vi.mock('@/entities/database', () => ({
@@ -50,6 +52,7 @@ describe('POST /api/pull-requests/import', () => {
     vi.mocked(getCurrentCodewalkUser).mockResolvedValue({
       email: 'octocat@example.com',
       name: 'Octocat',
+      allowedOrganizationSlug: 'ef-global',
       status: 'authenticated',
       userId: 'clerk-user-id',
     })
@@ -124,6 +127,28 @@ describe('POST /api/pull-requests/import', () => {
     expect(response.status).toBe(401)
     await expect(response.json()).resolves.toEqual({
       error: 'Sign in with GitHub before importing a pull request.',
+    })
+    expect(getGitHubAutomationConfig).not.toHaveBeenCalled()
+  })
+
+  it('blocks signed-in users outside the allowed organizations', async () => {
+    vi.mocked(getCurrentCodewalkUser).mockResolvedValue({
+      allowedOrganizationSlugs: ['ef-global'],
+      email: 'outsider@example.com',
+      message: 'Only members of ef-global can access Codewalk.',
+      name: 'Outsider',
+      reason: 'not-allowed-org-member',
+      status: 'unauthorized',
+      userId: 'clerk-user-id',
+    })
+
+    const response = await POST(
+      jsonRequest({ url: 'https://github.com/openai/codex/pull/24' }),
+    )
+
+    expect(response.status).toBe(403)
+    await expect(response.json()).resolves.toEqual({
+      error: 'Only members of ef-global can access Codewalk.',
     })
     expect(getGitHubAutomationConfig).not.toHaveBeenCalled()
   })

@@ -4,6 +4,7 @@ import { Badge } from '@/shared/ui/badge'
 import { EmptyState } from '@/shared/ui/empty-state'
 import { Panel, PanelHeader } from '@/shared/ui/panel'
 import { getCurrentCodewalkUser } from '@/entities/auth-server'
+import { CodewalkAccessDenied } from '@/features/auth'
 
 export default async function StatusPage() {
   const user = await getCurrentCodewalkUser()
@@ -33,6 +34,8 @@ export default async function StatusPage() {
               </ul>
             </div>
           </Panel>
+        ) : user.status === 'unauthorized' ? (
+          <CodewalkAccessDenied message={user.message} title="Daemon status" />
         ) : !isAuthenticated ? (
           <Panel className="min-h-[calc(100vh-88px)]">
             <PanelHeader

@@ -13,3 +13,9 @@ pnpm-debug.log*
 
 # JetBrains IDE
 .idea/
+.vercel
+.env*
+
+# Fable charter + handoff notes (local only)
+FABLE.md
+HANDOFF*.md

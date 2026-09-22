@@ -7,6 +7,7 @@ import { Panel, PanelHeader } from '@/shared/ui/panel'
 import { getCurrentCodewalkUser } from '@/entities/auth-server'
 import { listReviewWorkspaces } from '@/entities/database'
 import { reconcileInFlightCodeReviewGuideGenerations } from '@/features/code-review-guide-generation'
+import { CodewalkAccessDenied } from '@/features/auth'
 
 export default async function Home() {
   const user = await getCurrentCodewalkUser()
@@ -45,6 +46,11 @@ export default async function Home() {
               </ul>
             </div>
           </Panel>
+        ) : user.status === 'unauthorized' ? (
+          <CodewalkAccessDenied
+            message={user.message}
+            title="Codewalk reviews"
+          />
         ) : !isAuthenticated ? (
           <Panel className="min-h-[calc(100vh-88px)]">
             <PanelHeader

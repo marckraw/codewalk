@@ -87,3 +87,14 @@ private imports across slices.
 
 When adding or changing code, land it in the final intended FSD location. Do not
 create new compatibility shims for old `src/components` or `src/lib` paths.
+
+## How agent work is carried
+
+Work arrives as Linear issues in project "Codewalk MVP" (team marckraw). An
+issue's body is the whole brief; an executor agent reads it through the MCP
+server named `linear`, builds it in its own git worktree (never in another
+checkout), opens a draft PR, and reports on the issue. The etiquette lives in
+`.claude/skills/mrck-loom-horse/SKILL.md` (and `mrck-loom`, `mrck-loom-tracker`
+beside it). Executors never merge, never set an issue Reviewed or Done. A local,
+gitignored `FABLE.md` may hold the reviewer's charter; it is not part of the
+repository.

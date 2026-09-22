@@ -6,6 +6,7 @@ import { Panel, PanelHeader } from '@/shared/ui/panel'
 import { getCurrentCodewalkUser } from '@/entities/auth-server'
 import { listRepositoryReviewRules } from '@/entities/database'
 import { getGitHubAutomationConfig } from '@/entities/github-server'
+import { CodewalkAccessDenied } from '@/features/auth'
 
 export default async function SettingsPage() {
   const user = await getCurrentCodewalkUser()
@@ -19,7 +20,9 @@ export default async function SettingsPage() {
       <SiteHeader />
 
       <section className="px-4 py-4 sm:px-6">
-        {!isAuthenticated ? (
+        {user.status === 'unauthorized' ? (
+          <CodewalkAccessDenied message={user.message} title="Settings" />
+        ) : !isAuthenticated ? (
           <Panel className="min-h-[calc(100vh-88px)]">
             <PanelHeader
               actions={<Badge tone="warning">auth required</Badge>}

@@ -1,5 +1,9 @@
 import { NextResponse } from 'next/server'
-import { getCurrentCodewalkUser } from '@/entities/auth-server'
+import {
+  getCurrentCodewalkUser,
+  isCurrentCodewalkUserAuthenticated,
+} from '@/entities/auth-server'
+import { codewalkAuthFailureResponse } from '@/app/api/auth-responses.api'
 import {
   listRepositoryReviewRules,
   upsertAuthenticatedUser,
@@ -12,12 +16,11 @@ export const runtime = 'nodejs'
 export async function GET() {
   const currentUser = await getCurrentCodewalkUser()
 
-  if (currentUser.status === 'misconfigured') {
-    return clerkMisconfiguredResponse(currentUser.missingKeys)
-  }
-
-  if (currentUser.status === 'signed-out') {
-    return signedOutResponse()
+  if (!isCurrentCodewalkUserAuthenticated(currentUser)) {
+    return codewalkAuthFailureResponse(
+      currentUser,
+      'Sign in to manage repository rules.',
+    )
   }
 
   const rules = await listRepositoryReviewRules()
@@ -72,12 +75,11 @@ export async function POST(request: Request) {
 
   const currentUser = await getCurrentCodewalkUser()
 
-  if (currentUser.status === 'misconfigured') {
-    return clerkMisconfiguredResponse(currentUser.missingKeys)
-  }
-
-  if (currentUser.status === 'signed-out') {
-    return signedOutResponse()
+  if (!isCurrentCodewalkUserAuthenticated(currentUser)) {
+    return codewalkAuthFailureResponse(
+      currentUser,
+      'Sign in to manage repository rules.',
+    )
   }
 
   const user = await upsertAuthenticatedUser({
@@ -93,18 +95,4 @@ export async function POST(request: Request) {
   })
 
   return NextResponse.json({ rule: saved }, { status: 201 })
-}
-
-function clerkMisconfiguredResponse(missingKeys: string[]) {
-  return NextResponse.json(
-    { error: `Clerk is not configured. Missing: ${missingKeys.join(', ')}.` },
-    { status: 503 },
-  )
-}
-
-function signedOutResponse() {
-  return NextResponse.json(
-    { error: 'Sign in to manage repository rules.' },
-    { status: 401 },
-  )
 }

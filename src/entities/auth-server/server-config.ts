@@ -13,3 +13,9 @@ export function getMissingClerkEnvironmentKeys() {
     process.env.CLERK_SECRET_KEY ? null : 'CLERK_SECRET_KEY',
   ].filter((key): key is string => Boolean(key))
 }
+
+export function getAllowedCodewalkOrganizationSlugs(
+  env: Record<string, string | undefined> = process.env,
+) {
+  return env.CODEWALK_ALLOWED_ORG_SLUGS
+}

@@ -1,5 +1,9 @@
 import { NextResponse } from 'next/server'
-import { getCurrentCodewalkUser } from '@/entities/auth-server'
+import {
+  getCurrentCodewalkUser,
+  isCurrentCodewalkUserAuthenticated,
+} from '@/entities/auth-server'
+import { codewalkAuthFailureResponse } from '@/app/api/auth-responses.api'
 import {
   listRepositoryReviewRules,
   persistPullRequestSnapshot,
@@ -46,19 +50,10 @@ export async function POST(request: Request) {
 
   const currentUser = await getCurrentCodewalkUser()
 
-  if (currentUser.status === 'misconfigured') {
-    return NextResponse.json(
-      {
-        error: `Clerk is not configured. Missing: ${currentUser.missingKeys.join(', ')}.`,
-      },
-      { status: 503 },
-    )
-  }
-
-  if (currentUser.status === 'signed-out') {
-    return NextResponse.json(
-      { error: 'Sign in with GitHub before importing a pull request.' },
-      { status: 401 },
+  if (!isCurrentCodewalkUserAuthenticated(currentUser)) {
+    return codewalkAuthFailureResponse(
+      currentUser,
+      'Sign in with GitHub before importing a pull request.',
     )
   }
 

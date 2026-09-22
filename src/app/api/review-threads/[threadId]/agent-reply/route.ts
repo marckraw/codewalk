@@ -1,5 +1,9 @@
 import { NextResponse } from 'next/server'
-import { getCurrentCodewalkUser } from '@/entities/auth-server'
+import {
+  getCurrentCodewalkUser,
+  isCurrentCodewalkUserAuthenticated,
+} from '@/entities/auth-server'
+import { codewalkAuthFailureResponse } from '@/app/api/auth-responses.api'
 import { upsertAuthenticatedUser } from '@/entities/database'
 import {
   advancePullRequestReviewAgentReply,
@@ -22,11 +26,11 @@ export async function POST(_request: Request, context: RouteContext) {
   const { threadId } = await context.params
 
   const currentUser = await getCurrentCodewalkUser()
-  if (currentUser.status === 'misconfigured') {
-    return clerkMisconfiguredResponse(currentUser.missingKeys)
-  }
-  if (currentUser.status === 'signed-out') {
-    return signedOutResponse()
+  if (!isCurrentCodewalkUserAuthenticated(currentUser)) {
+    return codewalkAuthFailureResponse(
+      currentUser,
+      'Sign in to ask the review agent.',
+    )
   }
 
   const user = await upsertAuthenticatedUser({
@@ -51,11 +55,11 @@ export async function GET(_request: Request, context: RouteContext) {
   const { threadId } = await context.params
 
   const currentUser = await getCurrentCodewalkUser()
-  if (currentUser.status === 'misconfigured') {
-    return clerkMisconfiguredResponse(currentUser.missingKeys)
-  }
-  if (currentUser.status === 'signed-out') {
-    return signedOutResponse()
+  if (!isCurrentCodewalkUserAuthenticated(currentUser)) {
+    return codewalkAuthFailureResponse(
+      currentUser,
+      'Sign in to ask the review agent.',
+    )
   }
 
   try {
@@ -76,19 +80,5 @@ function errorResponse(error: unknown) {
   return NextResponse.json(
     { error: 'The review agent failed to answer.' },
     { status: 500 },
-  )
-}
-
-function clerkMisconfiguredResponse(missingKeys: string[]) {
-  return NextResponse.json(
-    { error: `Clerk is not configured. Missing: ${missingKeys.join(', ')}.` },
-    { status: 503 },
-  )
-}
-
-function signedOutResponse() {
-  return NextResponse.json(
-    { error: 'Sign in to ask the review agent.' },
-    { status: 401 },
   )
 }

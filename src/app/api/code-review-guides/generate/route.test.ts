@@ -19,6 +19,8 @@ vi.mock('next/server', async (importOriginal) => {
 
 vi.mock('@/entities/auth-server', () => ({
   getCurrentCodewalkUser: vi.fn(),
+  isCurrentCodewalkUserAuthenticated: (user: { status: string }) =>
+    user.status === 'authenticated',
 }))
 
 vi.mock('@/entities/database', () => ({
@@ -49,6 +51,7 @@ describe('POST /api/code-review-guides/generate', () => {
     vi.mocked(getCurrentCodewalkUser).mockResolvedValue({
       email: 'reviewer@example.com',
       name: 'Reviewer',
+      allowedOrganizationSlug: 'ef-global',
       status: 'authenticated',
       userId: 'clerk-user-id',
     })

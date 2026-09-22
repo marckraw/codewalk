@@ -1,4 +1,9 @@
-export { getCurrentCodewalkUser } from './server'
+export {
+  getCurrentCodewalkUser,
+  isCurrentCodewalkUserAuthenticated,
+  type AuthenticatedCodewalkUser,
+  type CurrentCodewalkUser,
+} from './server'
 export {
   getMissingClerkEnvironmentKeys,
   isClerkServerConfigured,

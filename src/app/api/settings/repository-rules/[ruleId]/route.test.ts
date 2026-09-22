@@ -5,6 +5,8 @@ vi.mock('server-only', () => ({}))
 
 vi.mock('@/entities/auth-server', () => ({
   getCurrentCodewalkUser: vi.fn(),
+  isCurrentCodewalkUserAuthenticated: (user: { status: string }) =>
+    user.status === 'authenticated',
 }))
 
 vi.mock('@/entities/database', () => ({
@@ -20,6 +22,7 @@ describe('DELETE /api/settings/repository-rules/[ruleId]', () => {
     vi.mocked(getCurrentCodewalkUser).mockResolvedValue({
       email: 'octocat@example.com',
       name: 'Octocat',
+      allowedOrganizationSlug: 'ef-global',
       status: 'authenticated',
       userId: 'clerk-user-id',
     })

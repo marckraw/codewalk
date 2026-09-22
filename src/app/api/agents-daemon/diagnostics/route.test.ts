@@ -3,6 +3,8 @@ import { GET } from './route'
 
 vi.mock('@/entities/auth-server', () => ({
   getCurrentCodewalkUser: vi.fn(),
+  isCurrentCodewalkUserAuthenticated: (user: { status: string }) =>
+    user.status === 'authenticated',
 }))
 
 vi.mock('@/entities/agents-daemon', () => ({
@@ -18,6 +20,7 @@ describe('GET /api/agents-daemon/diagnostics', () => {
     vi.mocked(getCurrentCodewalkUser).mockResolvedValue({
       email: 'reviewer@example.com',
       name: 'Reviewer',
+      allowedOrganizationSlug: 'ef-global',
       status: 'authenticated',
       userId: 'clerk-user-id',
     })

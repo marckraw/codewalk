@@ -3,6 +3,8 @@ import { GET, POST } from './route'
 
 vi.mock('@/entities/auth-server', () => ({
   getCurrentCodewalkUser: vi.fn(),
+  isCurrentCodewalkUserAuthenticated: (user: { status: string }) =>
+    user.status === 'authenticated',
 }))
 
 vi.mock('@/entities/database', () => ({
@@ -45,6 +47,7 @@ describe('/api/review-threads', () => {
     vi.mocked(getCurrentCodewalkUser).mockResolvedValue({
       email: 'reviewer@example.com',
       name: 'Reviewer',
+      allowedOrganizationSlug: 'ef-global',
       status: 'authenticated',
       userId: 'clerk-user-id',
     } as never)

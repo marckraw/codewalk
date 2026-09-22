@@ -1,23 +1,18 @@
 import { NextResponse } from 'next/server'
 import { checkAgentsDaemonConnection } from '@/entities/agents-daemon'
-import { getCurrentCodewalkUser } from '@/entities/auth-server'
+import {
+  getCurrentCodewalkUser,
+  isCurrentCodewalkUserAuthenticated,
+} from '@/entities/auth-server'
+import { codewalkAuthFailureResponse } from '@/app/api/auth-responses.api'
 
 export async function GET() {
   const currentUser = await getCurrentCodewalkUser()
 
-  if (currentUser.status === 'misconfigured') {
-    return NextResponse.json(
-      {
-        error: `Clerk is not configured. Missing: ${currentUser.missingKeys.join(', ')}.`,
-      },
-      { status: 503 },
-    )
-  }
-
-  if (currentUser.status === 'signed-out') {
-    return NextResponse.json(
-      { error: 'Sign in before checking agents-daemon diagnostics.' },
-      { status: 401 },
+  if (!isCurrentCodewalkUserAuthenticated(currentUser)) {
+    return codewalkAuthFailureResponse(
+      currentUser,
+      'Sign in before checking agents-daemon diagnostics.',
     )
   }
 

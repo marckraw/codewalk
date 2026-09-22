@@ -1,5 +1,9 @@
 import { NextResponse } from 'next/server'
-import { getCurrentCodewalkUser } from '@/entities/auth-server'
+import {
+  getCurrentCodewalkUser,
+  isCurrentCodewalkUserAuthenticated,
+} from '@/entities/auth-server'
+import { codewalkAuthFailureResponse } from '@/app/api/auth-responses.api'
 import {
   createReviewThread,
   listReviewThreadsForPullRequest,
@@ -23,11 +27,11 @@ export async function GET(request: Request) {
   }
 
   const currentUser = await getCurrentCodewalkUser()
-  if (currentUser.status === 'misconfigured') {
-    return clerkMisconfiguredResponse(currentUser.missingKeys)
-  }
-  if (currentUser.status === 'signed-out') {
-    return signedOutResponse()
+  if (!isCurrentCodewalkUserAuthenticated(currentUser)) {
+    return codewalkAuthFailureResponse(
+      currentUser,
+      'Sign in to view review threads.',
+    )
   }
 
   const threads = await listReviewThreadsForPullRequest({
@@ -104,11 +108,11 @@ export async function POST(request: Request) {
   }
 
   const currentUser = await getCurrentCodewalkUser()
-  if (currentUser.status === 'misconfigured') {
-    return clerkMisconfiguredResponse(currentUser.missingKeys)
-  }
-  if (currentUser.status === 'signed-out') {
-    return signedOutResponse()
+  if (!isCurrentCodewalkUserAuthenticated(currentUser)) {
+    return codewalkAuthFailureResponse(
+      currentUser,
+      'Sign in to view review threads.',
+    )
   }
 
   const user = await upsertAuthenticatedUser({
@@ -142,18 +146,4 @@ export async function POST(request: Request) {
   })
 
   return NextResponse.json({ thread }, { status: 201 })
-}
-
-function clerkMisconfiguredResponse(missingKeys: string[]) {
-  return NextResponse.json(
-    { error: `Clerk is not configured. Missing: ${missingKeys.join(', ')}.` },
-    { status: 503 },
-  )
-}
-
-function signedOutResponse() {
-  return NextResponse.json(
-    { error: 'Sign in to view review threads.' },
-    { status: 401 },
-  )
 }
