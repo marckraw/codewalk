@@ -126,7 +126,7 @@ npm run lint
 npm run typecheck
 npm run test:pure
 npm run test:unit
-chaperone check --fix
+./node_modules/.bin/chaperone check --fix
 ```
 
 ## 7. Code style

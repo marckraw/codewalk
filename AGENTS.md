@@ -14,9 +14,13 @@ After every finished task, run:
 - `npm run typecheck`
 - `npm run test:pure`
 - `npm run test:unit`
-- `chaperone check --fix`
+- `./node_modules/.bin/chaperone check --fix`
 
 Never leave code that fails `chaperone check`.
+
+Chaperone comes from the `chaperone-cli` devDependency, pinned by
+`package-lock.json`. Run it by its path (or `npm run chaperone`), not a bare
+`chaperone`: a global binary on the machine may be an older version.
 
 ## Architecture and File Organization
 
