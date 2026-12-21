@@ -96,7 +96,7 @@
         "severity": "error",
         "files": "src/**/*.presentational.tsx",
         "pattern": "\\buse(Effect|LayoutEffect|InsertionEffect)\\b",
-        "forbidden": true,
+        "mustMatch": false,
         "message": "Presentational components must not use useEffect/useLayoutEffect/useInsertionEffect. Move effects to *.container.tsx."
       },
       {
@@ -105,7 +105,7 @@
         "severity": "error",
         "files": "src/**/*.presentational.tsx",
         "pattern": "from\\s+['\"]server-only['\"]|import\\s+['\"]server-only['\"]",
-        "forbidden": true,
+        "mustMatch": false,
         "message": "Presentational components must not import server-only modules."
       },
       {
@@ -114,26 +114,19 @@
         "severity": "error",
         "files": "src/**/*.presentational.tsx",
         "pattern": "\\bwindow\\.(localStorage|sessionStorage|history|location)\\b",
-        "forbidden": true,
+        "mustMatch": false,
         "message": "Presentational components must not access browser storage or navigation globals."
       },
       {
         "id": "pure-files-need-sibling-tests",
-        "type": "relationship",
+        "type": "file-pairing",
         "severity": "error",
-        "when": {
-          "files": "src/**/*.pure.ts"
+        "files": "src/**/*.pure.ts",
+        "pair": {
+          "from": "\\.pure\\.ts$",
+          "to": ".pure.test.ts"
         },
-        "then": [
-          {
-            "mustHaveCompanion": {
-              "pair": {
-                "from": "\\.pure\\.ts$",
-                "to": ".pure.test.ts"
-              }
-            }
-          }
-        ]
+        "mustExist": true
       },
       {
         "id": "pure-functions-tested",

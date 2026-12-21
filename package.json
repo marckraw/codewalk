@@ -5,6 +5,7 @@
   "description": "Guided pull request review web app.",
   "scripts": {
     "build": "next build",
+    "chaperone": "./node_modules/.bin/chaperone check",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
@@ -21,7 +22,7 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "agent:pre-commit": "npm run format:fix && npm run lint:fix && npm run typecheck",
-    "agent:pre-push": "chaperone check --fix && (git diff --quiet --exit-code || (echo \"chaperone produced changes; commit them before pushing.\" && exit 1))"
+    "agent:pre-push": "./node_modules/.bin/chaperone check --fix && (git diff --quiet --exit-code || (echo \"chaperone produced changes; commit them before pushing.\" && exit 1))"
   },
   "license": "UNLICENSED",
   "type": "module",
@@ -54,6 +55,7 @@
     "@types/node": "^25.9.1",
     "@types/react": "^19.2.15",
     "@types/react-dom": "^19.2.3",
+    "chaperone-cli": "^0.14.1",
     "drizzle-kit": "^0.31.10",
     "eslint": "^9.39.4",
     "eslint-config-next": "^16.2.6",
